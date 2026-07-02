@@ -141,6 +141,19 @@ class LaporanRepository private constructor(
         }
     }
 
+    fun tolakTugas(laporanId: Int): Flow<ResultState<ApiResponse<Any>>> = flow {
+        emit(ResultState.Loading)
+        try {
+            val response = apiService.tolakTugas(laporanId)
+            if (response.success) emit(ResultState.Success(response))
+            else emit(ResultState.Error(response.message ?: "Error"))
+        } catch (e: HttpException) {
+            emit(ResultState.Error(e.response()?.errorBody()?.string() ?: e.message()))
+        } catch (e: Exception) {
+            emit(ResultState.Error(e.message.toString()))
+        }
+    }
+
     companion object {
         @Volatile
         private var instance: LaporanRepository? = null

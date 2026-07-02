@@ -104,48 +104,35 @@ class DetailSapiActivity : AppCompatActivity() {
     }
 
     private fun setupPetugasButtons(latestLaporan: LaporanData) {
-        if (!latestLaporan.flagMenungguLaporan) {
-            binding.btnKonfirmasiTugas.visibility = View.GONE
-            binding.layoutSubmitLaporan.visibility = View.GONE
-            return
-        }
+        binding.layoutAksiPetugas.visibility = View.VISIBLE
+        binding.btnLaporkanBirahiLagi.visibility = View.GONE
 
-        val isConfirmed = !latestLaporan.tenggatWaktu.isNullOrEmpty()
-
-        binding.btnLaporIB.setOnClickListener { openForm("IB", latestLaporan.idLaporan) }
-        binding.btnLaporBunting.setOnClickListener { openForm("Bunting", latestLaporan.idLaporan) }
-        binding.btnLaporLahirKeguguran.setOnClickListener { openForm("LahirKeguguran", latestLaporan.idLaporan) }
-
-        if (!isConfirmed) {
+        // If not accepted yet, show the Konfirmasi and Tolak buttons
+        if (latestLaporan.petugasId == null) {
+            binding.layoutKonfirmasi?.visibility = View.VISIBLE
             binding.btnKonfirmasiTugas.visibility = View.VISIBLE
             binding.layoutSubmitLaporan.visibility = View.GONE
 
             binding.btnKonfirmasiTugas.setOnClickListener {
-                lifecycleScope.launch {
-                    laporanViewModel.konfirmasiTugas(latestLaporan.idLaporan).collect { result ->
-                        when (result) {
-                            is ResultState.Loading -> binding.btnKonfirmasiTugas.isEnabled = false
-                            is ResultState.Success -> {
-                                binding.btnKonfirmasiTugas.isEnabled = true
-                                Toast.makeText(this@DetailSapiActivity, "Tugas berhasil dikonfirmasi!", Toast.LENGTH_SHORT).show()
-                                fetchTimelineBySapi(currentSapiId)
-                            }
-                            is ResultState.Error -> {
-                                binding.btnKonfirmasiTugas.isEnabled = true
-                                Toast.makeText(this@DetailSapiActivity, "Gagal: ${result.error}", Toast.LENGTH_LONG).show()
-                            }
-                        }
-                    }
-                }
+                konfirmasiTugas(latestLaporan.idLaporan)
+            }
+            binding.btnTolakTugas?.setOnClickListener {
+                tolakTugas(latestLaporan.idLaporan)
             }
         } else {
+            binding.layoutKonfirmasi?.visibility = View.GONE
             binding.btnKonfirmasiTugas.visibility = View.GONE
             binding.layoutSubmitLaporan.visibility = View.VISIBLE
 
             // Show appropriate button based on state flags
-            binding.btnLaporIB.visibility = if (latestLaporan.isIB) View.VISIBLE else View.GONE
-            binding.btnLaporBunting.visibility = if (latestLaporan.isKebuntingan) View.VISIBLE else View.GONE
-            binding.btnLaporLahirKeguguran.visibility = if (latestLaporan.isKelahiran && latestLaporan.isKeguguran) View.VISIBLE else View.GONE
+            binding.btnLaporIB.visibility = if (latestLaporan.isIB && latestLaporan.flagMenungguLaporan) View.VISIBLE else View.GONE
+            binding.btnLaporBunting.visibility = if (latestLaporan.isKebuntingan && latestLaporan.flagMenungguLaporan) View.VISIBLE else View.GONE
+            binding.btnLaporLahirKeguguran.visibility = if ((latestLaporan.isKelahiran || latestLaporan.isKeguguran) && latestLaporan.flagMenungguLaporan) View.VISIBLE else View.GONE
+
+            // Wire up click listeners
+            binding.btnLaporIB.setOnClickListener { openForm("IB", latestLaporan.idLaporan) }
+            binding.btnLaporBunting.setOnClickListener { openForm("Bunting", latestLaporan.idLaporan) }
+            binding.btnLaporLahirKeguguran.setOnClickListener { openForm("LahirKeguguran", latestLaporan.idLaporan) }
         }
     }
 
@@ -159,6 +146,44 @@ class DetailSapiActivity : AppCompatActivity() {
         intent.putExtra(FormLaporanActivity.EXTRA_ID_PERMINTAAN, currentPermintaanId)
         intent.putExtra("EXTRA_LAPORAN_ID", laporanId)
         startActivity(intent)
+    }
+
+    private fun konfirmasiTugas(laporanId: Int) {
+        lifecycleScope.launch {
+            laporanViewModel.konfirmasiTugas(laporanId).collect { result ->
+                when (result) {
+                    is ResultState.Loading -> binding.btnKonfirmasiTugas.isEnabled = false
+                    is ResultState.Success -> {
+                        binding.btnKonfirmasiTugas.isEnabled = true
+                        Toast.makeText(this@DetailSapiActivity, "Tugas berhasil dikonfirmasi", Toast.LENGTH_SHORT).show()
+                        fetchTimelineBySapi(currentSapiId)
+                    }
+                    is ResultState.Error -> {
+                        binding.btnKonfirmasiTugas.isEnabled = true
+                        Toast.makeText(this@DetailSapiActivity, "Gagal: ${result.error}", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun tolakTugas(laporanId: Int) {
+        lifecycleScope.launch {
+            laporanViewModel.tolakTugas(laporanId).collect { result ->
+                when (result) {
+                    is ResultState.Loading -> binding.btnTolakTugas.isEnabled = false
+                    is ResultState.Success -> {
+                        binding.btnTolakTugas.isEnabled = true
+                        Toast.makeText(this@DetailSapiActivity, "Tugas ditolak dan disembunyikan", Toast.LENGTH_SHORT).show()
+                        finish()
+                    }
+                    is ResultState.Error -> {
+                        binding.btnTolakTugas.isEnabled = true
+                        Toast.makeText(this@DetailSapiActivity, "Gagal: ${result.error}", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
     }
 
     private fun fetchDetailSapi(id: Int) {

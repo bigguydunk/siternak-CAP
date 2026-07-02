@@ -82,6 +82,11 @@ interface ApiService {
 
     @retrofit2.http.PUT("api/v1/tugas/{laporan_id}/konfirmasi")
     suspend fun konfirmasiTugas(
-        @retrofit2.http.Path("laporan_id") id: Int
-    ): com.example.ternakapp.data.response.ApiResponse<Any>
+        @retrofit2.http.Path("laporan_id") laporanId: Int
+    ): ApiResponse<Any>
+
+    @retrofit2.http.PUT("api/v1/tugas/{laporan_id}/tolak")
+    suspend fun tolakTugas(
+        @retrofit2.http.Path("laporan_id") laporanId: Int
+    ): ApiResponse<Any>
 }

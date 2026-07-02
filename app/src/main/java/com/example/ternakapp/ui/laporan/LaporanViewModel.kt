@@ -20,4 +20,5 @@ class LaporanViewModel(private val laporanRepository: LaporanRepository) : ViewM
     fun createLaporanKelahiran(laporanId: Int, request: LaporanKelahiranRequest) = laporanRepository.createLaporanKelahiran(laporanId, request)
     fun createLaporanKeguguran(laporanId: Int, request: LaporanKeguguranRequest) = laporanRepository.createLaporanKeguguran(laporanId, request)
     fun konfirmasiTugas(laporanId: Int) = laporanRepository.konfirmasiTugas(laporanId)
+    fun tolakTugas(laporanId: Int) = laporanRepository.tolakTugas(laporanId)
 }

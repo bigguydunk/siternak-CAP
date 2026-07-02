@@ -91,6 +91,9 @@ const getMyTugas = async (req, res) => {
       .where((builder) => {
         builder.where('permintaan.petugas_id', id).orWhereNull('permintaan.petugas_id');
       })
+      .whereNotIn('permintaan.id_permintaan', function() {
+        this.select('permintaan_id').from('petugas_tolak_tugas').where('petugas_id', id);
+      })
       .leftJoin('sapi', 'permintaan.sapi_id', 'sapi.sapi_id')
       .leftJoin('peternak', 'permintaan.peternak_id', 'peternak.peternak_id')
       .select(

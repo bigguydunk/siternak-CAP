@@ -42,5 +42,40 @@ const konfirmasiTugas = async (req, res) => {
     return res.status(500).json({ success: false, message: 'Server error.' });
   }
 };
+/** PUT /api/v1/tugas/:laporan_id/tolak */
+const tolakTugas = async (req, res) => {
+  try {
+    const { laporan_id } = req.params;
+    
+    const laporan = await db('laporan').where({ id_laporan: laporan_id }).first();
+    if (!laporan) return res.status(404).json({ success: false, message: 'Laporan tidak ditemukan.' });
 
-module.exports = { konfirmasiTugas };
+    const permintaan = await db('permintaan').where({ id_permintaan: laporan.id_permintaan }).first();
+    
+    await db.transaction(async (trx) => {
+      // Record the rejection
+      await trx('petugas_tolak_tugas')
+        .insert({
+          petugas_id: req.user.id,
+          permintaan_id: permintaan.id_permintaan
+        })
+        .onConflict(['petugas_id', 'permintaan_id'])
+        .ignore();
+
+      // If the task was specifically assigned to THIS petugas, unassign it so others (or admin) can see it's open again
+      if (permintaan.petugas_id === req.user.id) {
+        await trx('permintaan').where({ id_permintaan: permintaan.id_permintaan }).update({
+          petugas_id: null,
+          updated_at: new Date()
+        });
+      }
+    });
+
+    return res.status(200).json({ success: true, message: 'Tugas ditolak dan disembunyikan.' });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ success: false, message: 'Server error.' });
+  }
+};
+
+module.exports = { konfirmasiTugas, tolakTugas };

@@ -81,12 +81,15 @@
                 app:boxCornerRadiusTopEnd="12dp"
                 app:boxCornerRadiusBottomStart="12dp"
                 app:boxCornerRadiusBottomEnd="12dp"
+                app:hintEnabled="false"
                 app:boxStrokeColor="@color/primary_red">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/edtNama"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="Masukkan nama lengkap"
+                    android:textColorHint="@color/text_hint"
+                    android:paddingVertical="16dp"
                     android:inputType="textPersonName" />
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -108,12 +111,15 @@
                 app:boxCornerRadiusTopEnd="12dp"
                 app:boxCornerRadiusBottomStart="12dp"
                 app:boxCornerRadiusBottomEnd="12dp"
+                app:hintEnabled="false"
                 app:boxStrokeColor="@color/primary_red">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/edtEmail"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="contoh@email.com"
+                    android:textColorHint="@color/text_hint"
+                    android:paddingVertical="16dp"
                     android:inputType="textEmailAddress" />
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -135,12 +141,15 @@
                 app:boxCornerRadiusTopEnd="12dp"
                 app:boxCornerRadiusBottomStart="12dp"
                 app:boxCornerRadiusBottomEnd="12dp"
+                app:hintEnabled="false"
                 app:boxStrokeColor="@color/primary_red">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/edtKontak"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="081234567890"
+                    android:textColorHint="@color/text_hint"
+                    android:paddingVertical="16dp"
                     android:inputType="phone" />
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -162,12 +171,15 @@
                 app:boxCornerRadiusTopEnd="12dp"
                 app:boxCornerRadiusBottomStart="12dp"
                 app:boxCornerRadiusBottomEnd="12dp"
+                app:hintEnabled="false"
                 app:boxStrokeColor="@color/primary_red">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/edtAlamat"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="Masukkan alamat lengkap"
+                    android:textColorHint="@color/text_hint"
+                    android:paddingVertical="16dp"
                     android:inputType="textPostalAddress"
                     android:lines="3"
                     android:gravity="top|start" />
@@ -192,12 +204,15 @@
                 app:boxCornerRadiusTopEnd="12dp"
                 app:boxCornerRadiusBottomStart="12dp"
                 app:boxCornerRadiusBottomEnd="12dp"
+                app:hintEnabled="false"
                 app:boxStrokeColor="@color/primary_red">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/edtPassword"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="••••••••"
+                    android:textColorHint="@color/text_hint"
+                    android:paddingVertical="16dp"
                     android:inputType="textPassword" />
             </com.google.android.material.textfield.TextInputLayout>
 

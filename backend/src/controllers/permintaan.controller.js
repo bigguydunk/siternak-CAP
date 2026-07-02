@@ -23,11 +23,14 @@ const createPermintaan = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Sapi ini masih memiliki proses reproduksi/laporan yang sedang berjalan.' });
     }
 
+    const peternak = await db('peternak').where({ peternak_id: sapi.peternak_id }).first();
+    const finalLokasi = (peternak && peternak.peternak_alamat) ? peternak.peternak_alamat : lokasi_ternak;
+
     const newPermintaan = await db.transaction(async (trx) => {
       const [permintaanRow] = await trx('permintaan').insert({
         sapi_id,
         peternak_id: req.user.role === 'peternak' ? req.user.id : sapi.peternak_id,
-        lokasi_ternak,
+        lokasi_ternak: finalLokasi,
         status_validitas: 'Valid',
         status_permintaan: 'Diproses',
         persetujuan_permintaan: 'Disetujui',
