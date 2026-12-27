@@ -1,12 +1,16 @@
 # 🐄 TernakKu: Cattle Breeding Management System
 
-TernakKu follows artificial insemination cases from the farmer's request to the birth report. Farmers use an Android app, and field officers and admins use a web panel. All of them share one REST API.
+![TernakKu: Android app for tracking cattle breeding](docs/cover.jpg)
+
+TernakKu is an Android app for tracking artificial insemination in cattle, from the farmer's request to the birth report. Farmers and field officers use the app. Admins use a web panel, where officers can also file reports.
+
+![Four screens of the app: farmer home, cattle list, officer tasks and pregnancy report form](docs/app-screens.jpg)
 
 | Admin panel | One case |
 |---|---|
 | ![Admin panel](docs/admin-panel.jpg) | ![Request detail](docs/request-detail.jpg) |
 
-*Screenshots use invented sample data.*
+*Screenshots use test data.*
 
 **How a case moves:** farmer sends a request → officer accepts or declines → insemination report → pregnancy check after 3 months → birth or loss report. The backend opens each next step by itself and sets its deadline.
 
