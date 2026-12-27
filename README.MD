@@ -1,4 +1,4 @@
-# 🐄 TernakKu: Cattle Breeding Management System
+# TernakKu
 
 ![TernakKu: Android app for tracking cattle breeding](docs/cover.jpg)
 
