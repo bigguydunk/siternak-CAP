@@ -1,4 +1,24 @@
-# 🐄 TernakKu — Sistem Manajemen Reproduksi Sapi Berbasis Inseminasi Buatan
+# 🐄 TernakKu: Cattle Breeding Management System
+
+TernakKu follows artificial insemination cases from the farmer's request to the birth report. Farmers use an Android app, and field officers and admins use a web panel. All of them share one REST API.
+
+| Admin panel | One case |
+|---|---|
+| ![Admin panel](docs/admin-panel.jpg) | ![Request detail](docs/request-detail.jpg) |
+
+*Screenshots use invented sample data.*
+
+**How a case moves:** farmer sends a request → officer accepts or declines → insemination report → pregnancy check after 3 months → birth or loss report. The backend opens each next step by itself and sets its deadline.
+
+**Stack:** Node.js, Express, PostgreSQL, Knex migrations, JWT, bcrypt, Zod, React, Kotlin/Java (Android)
+
+**Who built what:** a capstone team project by Kelompok 15. [@bigguydunk](https://github.com/bigguydunk) built the backend in `backend/` and the web panel in `web/`. The Android app in `app/` is based on [istiadilia/siternak-app](https://github.com/istiadilia/siternak-app).
+
+**Run it:** see [Cara Menjalankan](#cara-menjalankan-setup-lokal).
+
+---
+
+# Dokumentasi (Bahasa Indonesia)
 
 > Proyek Capstone — Kelompok 15
 
@@ -68,7 +88,7 @@ Proses monitoring reproduksi sapi masih menghadapi kendala dalam pencatatan dan 
 └──────────────┘    └──────────────┘    └──────────────┘
 ```
 
-> **Catatan:** Peternak mengakses sistem melalui **aplikasi Android** (repo ini). Admin dan Petugas mengakses melalui antarmuka **web** (repo terpisah — akses privat).
+> **Catatan:** Peternak mengakses sistem melalui **aplikasi Android** (`app/`). Admin dan Petugas mengakses melalui antarmuka **web** (`web/`).
 
 ---
 
@@ -115,7 +135,7 @@ Notifikasi otomatis dikirim ke kombinasi Admin, Petugas, dan/atau Peternak di se
 │  ┌──────────────────┐   ┌─────────────────────┐ │
 │  │  Android App     │   │     Web App         │ │
 │  │  (Peternak)      │   │  (Admin & Petugas)  │ │
-│  │  Kotlin / Java   │   │  (Repo Privat)      │ │
+│  │  Kotlin / Java   │   │  React              │ │
 │  └────────┬─────────┘   └──────────┬──────────┘ │
 └───────────┼──────────────────────┼─────────────┘
             │          REST API / JSON             
@@ -190,8 +210,8 @@ siternak-CAP/
 │       └── db/
 │           └── migrations/     # Skema database (Knex)
 │
-├── ERD_TernakKu_Capstone.md    # Dokumentasi lengkap ERD & skema PostgreSQL
-├── Konteks_Proyek_TernakKu.md  # Konteks bisnis & alur sistem lengkap
+├── web/                        # Panel web Admin & Petugas (React + Vite)
+├── docs/                       # Screenshot
 └── README.MD                   # Dokumen ini
 ```
 
@@ -224,7 +244,7 @@ Database menggunakan **PostgreSQL**. Desain ERD menggunakan pola **disjoint subt
 - **`Laporan`** (supertype) + empat tabel anak menggunakan **Class Table Inheritance (shared primary key)** — satu `id_laporan` hanya boleh ada di **satu** dari empat subtype, sesuai tahap yang sedang aktif.
 - Flag boolean (`flag_laporan_IB`, `flag_laporan_kebuntingan`, dll.) pada tabel `Laporan` berfungsi sebagai state machine sederhana untuk query cepat tahap mana yang masih menunggu tindak lanjut.
 
-> 📄 Detail lengkap seluruh kolom, tipe data, constraint, dan catatan implementasi PostgreSQL tersedia di [`ERD_TernakKu_Capstone.md`](./ERD_TernakKu_Capstone.md).
+> 📄 Detail kolom, tipe data, dan constraint ada di file migrasi: [`backend/src/db/migrations`](./backend/src/db/migrations).
 
 ---
 
@@ -260,7 +280,7 @@ Semua endpoint diawali dengan prefix `/api/v1/`. Autentikasi menggunakan **Beare
 ### 1. Clone Repositori
 
 ```bash
-git clone https://github.com/<username>/siternak-CAP.git
+git clone https://github.com/bigguydunk/siternak-CAP.git
 cd siternak-CAP
 ```
 
@@ -321,7 +341,19 @@ Server berjalan di `http://localhost:3000`. Cek status: `GET /api/v1/health`.
 
 ---
 
-### 3. Setup Android App
+### 3. Setup Web (Admin & Petugas)
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+Buka `http://localhost:5173`. Backend harus berjalan di port 3000.
+
+---
+
+### 4. Setup Android App
 
 1. Buka folder `app/` menggunakan **Android Studio**.
 2. Pastikan Android Studio sudah terinstall dan SDK API 31+ tersedia.
@@ -333,8 +365,8 @@ Server berjalan di `http://localhost:3000`. Cek status: `GET /api/v1/health`.
 ## Kredit & Referensi
 
 - **Proyek:** Capstone Kelompok 15
+- **Aplikasi Android awal:** [istiadilia/siternak-app](https://github.com/istiadilia/siternak-app)
 - **Referensi desain backend:** [istiadilia/siternak-be](https://github.com/istiadilia/siternak-be)
-- **Referensi antarmuka web (Admin & Petugas):** Repositori privat — dikembangkan berdasarkan dokumen proses bisnis capstone yang sama.
 - **Dokumen proses bisnis:** *Proses Bisnis Capstone 15* — dokumen internal kelompok.
 - **Peta & geolokasi:** [osmdroid](https://github.com/osmdroid/osmdroid) — OpenStreetMap-based Android mapping library.
 
