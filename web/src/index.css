@@ -1,6 +1,6 @@
 :root {
   --bg: #f4f6f5; --surface: #fff; --text: #1d2a24; --muted: #5e6b65; --border: #dfe5e2;
-  --accent: #1f6f4a; --accent-dark: #17573a; --danger: #b3261e;
+  --accent: #d62626; --accent-dark: #b10011; --done: #1f6f4a; --danger: #b3261e;
   font: 15px/1.5 system-ui, 'Segoe UI', Roboto, sans-serif;
   color: var(--text); background: var(--bg);
 }
@@ -63,7 +63,7 @@ input:not([type='radio']), select, textarea { width: 100%; padding: 8px 10px; bo
 
 .timeline { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; counter-reset: step; }
 .timeline li { flex: 1 1 140px; padding-top: 10px; border-top: 3px solid var(--border); color: var(--muted); font-size: 14px; }
-.timeline li.done { border-color: var(--accent); color: var(--text); }
+.timeline li.done { border-color: var(--done); color: var(--text); }
 .timeline li.now { border-color: #d98a00; color: var(--text); font-weight: 600; }
 
 .overlay, .modal { margin: 0; }
