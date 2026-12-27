@@ -16,7 +16,7 @@ TernakKu is an Android app for tracking artificial insemination in cattle, from 
 
 **Stack:** Node.js, Express, PostgreSQL, Knex migrations, JWT, bcrypt, Zod, React, Kotlin/Java (Android)
 
-**Who built what:** a capstone team project by Kelompok 15. [@bigguydunk](https://github.com/bigguydunk) built the backend in `backend/` and the web panel in `web/`. The Android app in `app/` is based on [istiadilia/siternak-app](https://github.com/istiadilia/siternak-app).
+**Team:** capstone project by Kelompok 15. Credits are listed under [Kredit & Referensi](#kredit--referensi).
 
 **Run it:** see [Cara Menjalankan](#cara-menjalankan-setup-lokal).
 
