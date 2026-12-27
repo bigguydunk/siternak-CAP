@@ -1,13 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import apiClient from '../../api/apiClient';
 import { useNavigate } from 'react-router-dom';
-
-const NotifCard = ({ title, count, color }) => (
-  <div style={{ padding: '20px', border: `1px solid ${color}`, borderRadius: '8px', minWidth: '150px', textAlign: 'center', backgroundColor: '#f9f9f9' }}>
-    <h4 style={{ margin: '0 0 10px 0', color: color }}>{title}</h4>
-    <div style={{ fontSize: '24px', fontWeight: 'bold' }}>{count}</div>
-  </div>
-);
+import NotifCard from '../../components/NotifCard';
+import { getTipeLaporan } from '../../utils/getTipeLaporan';
 
 const DashboardAdmin = () => {
   const [counts, setCounts] = useState({ overdue: 0, new: 0 });
@@ -62,14 +57,14 @@ const DashboardAdmin = () => {
   });
 
   return (
-    <div style={{ padding: '20px' }}>
+    <div className="page">
       <h2>Dashboard Admin - Daftar Laporan</h2>
-      <div style={{ display: 'flex', gap: '20px', marginBottom: '20px' }}>
+      <div className="row">
         <NotifCard title="Permintaan Baru" count={counts.new} color="blue" />
         <NotifCard title="Laporan Terlambat" count={counts.overdue} color="red" />
       </div>
 
-      <div style={{ display: 'flex', gap: '20px', marginBottom: '20px' }}>
+      <div className="row">
         <div>
           <label>Filter Tipe Laporan: </label>
           <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
@@ -91,50 +86,48 @@ const DashboardAdmin = () => {
         </div>
       </div>
 
-      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+      <table>
         <thead>
-          <tr style={{ background: '#eee' }}>
-            <th style={{ border: '1px solid #ccc', padding: '8px' }}>No.</th>
-            <th style={{ border: '1px solid #ccc', padding: '8px' }}>ID Laporan</th>
-            <th style={{ border: '1px solid #ccc', padding: '8px' }}>Peternak</th>
-            <th style={{ border: '1px solid #ccc', padding: '8px' }}>Sapi EarTag</th>
-            <th style={{ border: '1px solid #ccc', padding: '8px' }}>Lokasi</th>
-            <th style={{ border: '1px solid #ccc', padding: '8px' }}>Tipe Laporan</th>
-            <th style={{ border: '1px solid #ccc', padding: '8px' }}>Tanggal</th>
-            <th style={{ border: '1px solid #ccc', padding: '8px' }}>Status</th>
-            <th style={{ border: '1px solid #ccc', padding: '8px' }}>Aksi</th>
+          <tr>
+            <th>No.</th>
+            <th>ID Laporan</th>
+            <th>Peternak</th>
+            <th>Sapi EarTag</th>
+            <th>Lokasi</th>
+            <th>Tipe Laporan</th>
+            <th>Tanggal</th>
+            <th>Status</th>
+            <th>Aksi</th>
           </tr>
         </thead>
         <tbody>
           {filteredLaporan.map((l, idx) => {
-            let tipe = 'Laporan';
-            if (l.flag_laporan_ib) tipe = 'Inseminasi Buatan (IB)';
-            else if (l.flag_laporan_kebuntingan) tipe = 'Pemeriksaan Kebuntingan';
-            else if (l.flag_laporan_keguguran) tipe = 'Laporan Keguguran';
-            else if (l.flag_laporan_kelahiran) tipe = 'Laporan Kelahiran';
+            const tipe = getTipeLaporan(l);
 
             return (
               <tr key={l.id_laporan}>
-                <td style={{ border: '1px solid #ccc', padding: '8px' }}>{idx + 1}</td>
-                <td style={{ border: '1px solid #ccc', padding: '8px' }}>#{l.id_laporan}</td>
-                <td style={{ border: '1px solid #ccc', padding: '8px' }}>{l.peternak_nama || '-'}</td>
-                <td style={{ border: '1px solid #ccc', padding: '8px' }}>{l.sapi_eartag || '-'}</td>
-                <td style={{ border: '1px solid #ccc', padding: '8px' }}>{l.lokasi_ternak || '-'}</td>
-                <td style={{ border: '1px solid #ccc', padding: '8px' }}>{tipe}</td>
-                <td style={{ border: '1px solid #ccc', padding: '8px' }}>{new Date(l.tanggal_waktu).toLocaleString()}</td>
-                <td style={{ border: '1px solid #ccc', padding: '8px', color: l.flag_menunggu_laporan ? (l.petugas_id ? 'orange' : 'blue') : 'green' }}>
-                  {l.flag_menunggu_laporan ? (l.petugas_id ? `Menunggu ${tipe}` : 'Menunggu Petugas') : 'Selesai'}
-                </td>
-                <td style={{ border: '1px solid #ccc', padding: '8px' }}>
+                <td>{idx + 1}</td>
+                <td>#{l.id_laporan}</td>
+                <td>{l.peternak_nama || '-'}</td>
+                <td>{l.sapi_eartag || '-'}</td>
+                <td>{l.lokasi_ternak || '-'}</td>
+                <td>{tipe}</td>
+                <td>{new Date(l.tanggal_waktu).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}</td>
+                <td>
+                      <span className={`badge ${l.flag_menunggu_laporan ? (l.petugas_id ? 'orange' : 'blue') : 'green'}`}>
+                        {l.flag_menunggu_laporan ? (l.petugas_id ? 'Menunggu Laporan' : 'Menunggu Petugas') : 'Selesai'}
+                      </span>
+                    </td>
+                <td>
                   <button 
                     onClick={() => navigate(`/admin/permintaan/${l.id_permintaan}`)}
-                    style={{ marginRight: '8px', cursor: 'pointer' }}
+                   
                   >
                     Detail
                   </button>
                   <button 
                     onClick={() => handleDeleteLaporan(l.id_laporan)}
-                    style={{ background: 'red', color: 'white', border: 'none', padding: '4px 8px', borderRadius: '4px', cursor: 'pointer' }}
+                    className="danger"
                   >
                     Hapus
                   </button>

@@ -2,27 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import apiClient from '../../api/apiClient';
 import { getStatusDisplay } from '../../utils/getStatusDisplay';
-
-const StatusTimeline = ({ activeIndex }) => {
-  const steps = [
-    'Pengajuan Permintaan', 'Validasi Admin', 'IB Awal', 
-    'Cek Kebuntingan', 'Kelahiran / Keguguran', 'Selesai'
-  ];
-  return (
-    <div style={{ display: 'flex', gap: '10px', marginBottom: '20px' }}>
-      {steps.map((step, idx) => {
-        let color = 'gray';
-        if (idx < activeIndex) color = 'green';
-        else if (idx === activeIndex) color = 'orange';
-        return (
-          <div key={idx} style={{ padding: '10px', border: `2px solid ${color}`, borderRadius: '5px', color }}>
-            {step}
-          </div>
-        );
-      })}
-    </div>
-  );
-};
+import StatusTimeline from '../../components/StatusTimeline';
+import { getTipeLaporan } from '../../utils/getTipeLaporan';
 
 const DetailPermintaanAdmin = () => {
   const { id } = useParams();
@@ -104,19 +85,19 @@ const DetailPermintaanAdmin = () => {
   };
 
   return (
-    <div style={{ padding: '20px' }}>
+    <div className="page">
       <h2>Detail Permintaan #{permintaan.id_permintaan}</h2>
       
       <StatusTimeline activeIndex={activeIndex} />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-        <div style={{ border: '1px solid #ccc', padding: '15px' }}>
+      <div className="grid">
+        <div className="card">
           <h3>Info Sapi</h3>
           <p><strong>EarTag:</strong> {permintaan.sapi_eartag}</p>
           <p><strong>Berat:</strong> {permintaan.sapi_berat} kg</p>
           <p><strong>Gender:</strong> {permintaan.sapi_jenis_kelamin}</p>
         </div>
-        <div style={{ border: '1px solid #ccc', padding: '15px' }}>
+        <div className="card">
           <h3>Info Peternak & Lokasi</h3>
           <p><strong>Nama:</strong> {permintaan.peternak_nama}</p>
           <p><strong>Kontak:</strong> {permintaan.peternak_kontak}</p>
@@ -124,50 +105,48 @@ const DetailPermintaanAdmin = () => {
         </div>
       </div>
 
-      <div style={{ marginTop: '20px', border: '1px solid #ccc', padding: '15px' }}>
-        <h3>Status Saat Ini: <span style={{ color: statusInfo.color }}>{statusInfo.label}</span></h3>
+      <div className="card">
+        <h3>Status Saat Ini: <span className={`badge ${statusInfo.color}`}>{statusInfo.label}</span></h3>
         {activeLaporan?.tenggat_waktu && (
-          <p style={{ color: new Date(activeLaporan.tenggat_waktu) < new Date() ? 'red' : 'black' }}>
-            <strong>Tenggat Waktu:</strong> {new Date(activeLaporan.tenggat_waktu).toLocaleString()}
+          <p style={{ color: new Date(activeLaporan.tenggat_waktu) < new Date() ? 'var(--danger)' : 'inherit' }}>
+            <strong>Tenggat Waktu:</strong> {new Date(activeLaporan.tenggat_waktu).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}
           </p>
         )}
       </div>
 
-      <div style={{ marginTop: '20px', border: '1px solid #ccc', padding: '15px' }}>
+      <div className="card">
         <h3>Riwayat Laporan</h3>
         {laporanList.length === 0 ? (
           <p>Belum ada laporan.</p>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '10px' }}>
+          <table>
             <thead>
-              <tr style={{ background: '#f5f5f5', textAlign: 'left' }}>
-                <th style={{ padding: '8px', borderBottom: '1px solid #ddd' }}>ID Laporan</th>
-                <th style={{ padding: '8px', borderBottom: '1px solid #ddd' }}>Tipe</th>
-                <th style={{ padding: '8px', borderBottom: '1px solid #ddd' }}>Tanggal</th>
-                <th style={{ padding: '8px', borderBottom: '1px solid #ddd' }}>Status</th>
-                <th style={{ padding: '8px', borderBottom: '1px solid #ddd' }}>Aksi</th>
+              <tr>
+                <th>ID Laporan</th>
+                <th>Tipe</th>
+                <th>Tanggal</th>
+                <th>Status</th>
+                <th>Aksi</th>
               </tr>
             </thead>
             <tbody>
               {laporanList.map((l) => {
-                let tipe = 'Laporan';
-                if (l.flag_laporan_ib) tipe = 'Inseminasi Buatan (IB)';
-                else if (l.flag_laporan_kebuntingan) tipe = 'Pemeriksaan Kebuntingan';
-                else if (l.flag_laporan_keguguran) tipe = 'Laporan Keguguran';
-                else if (l.flag_laporan_kelahiran) tipe = 'Laporan Kelahiran';
+                const tipe = getTipeLaporan(l);
                 
                 return (
                   <tr key={l.id_laporan}>
-                    <td style={{ padding: '8px', borderBottom: '1px solid #ddd' }}>#{l.id_laporan}</td>
-                    <td style={{ padding: '8px', borderBottom: '1px solid #ddd' }}>{tipe}</td>
-                    <td style={{ padding: '8px', borderBottom: '1px solid #ddd' }}>{new Date(l.tanggal_waktu).toLocaleString()}</td>
-                    <td style={{ padding: '8px', borderBottom: '1px solid #ddd', color: l.flag_menunggu_laporan ? (l.petugas_id ? 'orange' : 'blue') : 'green' }}>
-                      {l.flag_menunggu_laporan ? (l.petugas_id ? `Menunggu ${tipe}` : 'Menunggu Petugas') : 'Selesai'}
+                    <td>#{l.id_laporan}</td>
+                    <td>{tipe}</td>
+                    <td>{new Date(l.tanggal_waktu).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}</td>
+                    <td>
+                      <span className={`badge ${l.flag_menunggu_laporan ? (l.petugas_id ? 'orange' : 'blue') : 'green'}`}>
+                        {l.flag_menunggu_laporan ? (l.petugas_id ? 'Menunggu Laporan' : 'Menunggu Petugas') : 'Selesai'}
+                      </span>
                     </td>
-                    <td style={{ padding: '8px', borderBottom: '1px solid #ddd' }}>
+                    <td>
                       <button 
                         onClick={() => handleDeleteLaporan(l.id_laporan)} 
-                        style={{ background: 'red', color: 'white', border: 'none', padding: '4px 8px', borderRadius: '4px', cursor: 'pointer' }}
+                        className="danger"
                       >
                         Hapus
                       </button>
@@ -180,31 +159,31 @@ const DetailPermintaanAdmin = () => {
         )}
       </div>
 
-      <div style={{ marginTop: '20px', border: '1px solid #ccc', padding: '15px' }}>
+      <div className="card">
         <h3>Aksi Admin</h3>
         {permintaan.status_permintaan === 'Menunggu' && (
           <div>
-            <select value={selectedPetugas} onChange={e => setSelectedPetugas(e.target.value)} style={{ marginRight: '10px' }}>
+            <select value={selectedPetugas} onChange={e => setSelectedPetugas(e.target.value)}>
               <option value="">-- Pilih Petugas --</option>
               {petugasList.map(pt => <option key={pt.petugas_id} value={pt.petugas_id}>{pt.petugas_nama}</option>)}
             </select>
-            <button onClick={() => handleValidasi('Disetujui')} style={{ background: 'green', color: '#fff', marginRight: '10px' }}>Setujui & Tugaskan Petugas</button>
+            <button onClick={() => handleValidasi('Disetujui')} className="primary">Setujui & Tugaskan Petugas</button>
             
-            <input type="text" placeholder="Alasan tolak" value={alasan} onChange={e => setAlasan(e.target.value)} style={{ marginRight: '10px' }} />
-            <button onClick={() => handleValidasi('Ditolak')} style={{ background: 'red', color: '#fff' }}>Tolak Permintaan</button>
+            <input type="text" placeholder="Alasan tolak" value={alasan} onChange={e => setAlasan(e.target.value)} />
+            <button onClick={() => handleValidasi('Ditolak')} className="danger">Tolak Permintaan</button>
           </div>
         )}
 
         {/* Action needed if waiting for next task */}
         {permintaan.status_permintaan === 'Diproses' && !activeLaporan?.flag_menunggu_laporan && activeLaporan && (
-           <div style={{ marginTop: '10px' }}>
-             <select value={selectedPetugas} onChange={e => setSelectedPetugas(e.target.value)} style={{ marginRight: '10px' }}>
+           <div className="row">
+             <select value={selectedPetugas} onChange={e => setSelectedPetugas(e.target.value)}>
                <option value="">-- Pilih Petugas Lanjutan --</option>
                {petugasList.map(pt => <option key={pt.petugas_id} value={pt.petugas_id}>{pt.petugas_nama}</option>)}
              </select>
              {/* Evaluate what the next phase should be based on activeLaporan history */}
-             <button onClick={() => handleTugaskanLanjutan('kebuntingan')} style={{ marginRight: '10px' }}>Tugaskan Cek Kebuntingan</button>
-             <button onClick={() => handleTugaskanLanjutan('kelahiran')} style={{ marginRight: '10px' }}>Tugaskan Cek Kelahiran</button>
+             <button onClick={() => handleTugaskanLanjutan('kebuntingan')}>Tugaskan Cek Kebuntingan</button>
+             <button onClick={() => handleTugaskanLanjutan('kelahiran')}>Tugaskan Cek Kelahiran</button>
              <button onClick={() => handleTugaskanLanjutan('keguguran')}>Tugaskan Verifikasi Keguguran</button>
            </div>
         )}

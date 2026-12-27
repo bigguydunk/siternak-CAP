@@ -36,38 +36,38 @@ const PetugasListPage = () => {
   };
 
   return (
-    <div style={{ padding: '20px' }}>
+    <div className="page">
       <h2>Manajemen Petugas</h2>
-      <button onClick={() => setShowForm(!showForm)} style={{ marginBottom: '20px' }}>
+      <button onClick={() => setShowForm(!showForm)} className="primary add">
         {showForm ? 'Batal' : 'Tambah Petugas'}
       </button>
 
       {showForm && (
-        <form onSubmit={handleSubmit} style={{ marginBottom: '20px', padding: '15px', border: '1px solid #ccc' }}>
-          <div style={{ marginBottom: '10px' }}><input placeholder="Nama" value={formData.nama} onChange={e => setFormData({...formData, nama: e.target.value})} required /></div>
-          <div style={{ marginBottom: '10px' }}><input type="email" placeholder="Email" value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} required /></div>
-          <div style={{ marginBottom: '10px' }}><input type="password" placeholder="Password" value={formData.password} onChange={e => setFormData({...formData, password: e.target.value})} required /></div>
-          <div style={{ marginBottom: '10px' }}><input placeholder="Kontak" value={formData.kontak} onChange={e => setFormData({...formData, kontak: e.target.value})} required /></div>
+        <form onSubmit={handleSubmit} className="card narrow">
+          <div className="field"><input placeholder="Nama" value={formData.nama} onChange={e => setFormData({...formData, nama: e.target.value})} required /></div>
+          <div className="field"><input type="email" placeholder="Email" value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} required /></div>
+          <div className="field"><input type="password" placeholder="Password" value={formData.password} onChange={e => setFormData({...formData, password: e.target.value})} required /></div>
+          <div className="field"><input placeholder="Kontak" value={formData.kontak} onChange={e => setFormData({...formData, kontak: e.target.value})} required /></div>
           <button type="submit">Simpan</button>
         </form>
       )}
 
-      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+      <table>
         <thead>
-          <tr style={{ background: '#eee' }}>
-            <th style={{ border: '1px solid #ccc', padding: '8px' }}>Nama</th>
-            <th style={{ border: '1px solid #ccc', padding: '8px' }}>Email</th>
-            <th style={{ border: '1px solid #ccc', padding: '8px' }}>Kontak</th>
-            <th style={{ border: '1px solid #ccc', padding: '8px' }}>Kinerja</th>
+          <tr>
+            <th>Nama</th>
+            <th>Email</th>
+            <th>Kontak</th>
+            <th>Kinerja</th>
           </tr>
         </thead>
         <tbody>
           {petugas.map(p => (
             <tr key={p.petugas_id}>
-              <td style={{ border: '1px solid #ccc', padding: '8px' }}>{p.petugas_nama}</td>
-              <td style={{ border: '1px solid #ccc', padding: '8px' }}>{p.petugas_email}</td>
-              <td style={{ border: '1px solid #ccc', padding: '8px' }}>{p.petugas_kontak}</td>
-              <td style={{ border: '1px solid #ccc', padding: '8px' }}>{p.petugas_kinerja || '0'}</td>
+              <td>{p.petugas_nama}</td>
+              <td>{p.petugas_email}</td>
+              <td>{p.petugas_kontak}</td>
+              <td>{p.petugas_kinerja || '0'}</td>
             </tr>
           ))}
         </tbody>

@@ -42,42 +42,42 @@ const SemenPage = () => {
   };
 
   return (
-    <div style={{ padding: '20px' }}>
+    <div className="page">
       <h2>Manajemen Semen (Straw)</h2>
-      <button onClick={() => setShowForm(!showForm)} style={{ marginBottom: '20px' }}>
+      <button onClick={() => setShowForm(!showForm)} className="primary add">
         {showForm ? 'Batal' : 'Tambah Straw'}
       </button>
 
       {showForm && (
-        <form onSubmit={handleSubmit} style={{ marginBottom: '20px', padding: '15px', border: '1px solid #ccc' }}>
-          <div style={{ marginBottom: '10px' }}><input placeholder="Kode Straw" value={formData.kode_straw} onChange={e => setFormData({...formData, kode_straw: e.target.value})} required /></div>
-          <div style={{ marginBottom: '10px' }}><input placeholder="Batch" value={formData.semen_batch} onChange={e => setFormData({...formData, semen_batch: e.target.value})} required /></div>
-          <div style={{ marginBottom: '10px' }}><input type="date" placeholder="Produksi" value={formData.tanggal_produksi} onChange={e => setFormData({...formData, tanggal_produksi: e.target.value})} required /></div>
-          <div style={{ marginBottom: '10px' }}><input type="date" placeholder="Kadaluarsa" value={formData.tanggal_kadaluarsa} onChange={e => setFormData({...formData, tanggal_kadaluarsa: e.target.value})} required /></div>
+        <form onSubmit={handleSubmit} className="card narrow">
+          <div className="field"><input placeholder="Kode Straw" value={formData.kode_straw} onChange={e => setFormData({...formData, kode_straw: e.target.value})} required /></div>
+          <div className="field"><input placeholder="Batch" value={formData.semen_batch} onChange={e => setFormData({...formData, semen_batch: e.target.value})} required /></div>
+          <div className="field"><input type="date" placeholder="Produksi" value={formData.tanggal_produksi} onChange={e => setFormData({...formData, tanggal_produksi: e.target.value})} required /></div>
+          <div className="field"><input type="date" placeholder="Kadaluarsa" value={formData.tanggal_kadaluarsa} onChange={e => setFormData({...formData, tanggal_kadaluarsa: e.target.value})} required /></div>
           <button type="submit">Simpan</button>
         </form>
       )}
 
-      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+      <table>
         <thead>
-          <tr style={{ background: '#eee' }}>
-            <th style={{ border: '1px solid #ccc', padding: '8px' }}>Kode Straw</th>
-            <th style={{ border: '1px solid #ccc', padding: '8px' }}>Batch</th>
-            <th style={{ border: '1px solid #ccc', padding: '8px' }}>Tanggal Produksi</th>
-            <th style={{ border: '1px solid #ccc', padding: '8px' }}>Tanggal Kadaluarsa</th>
-            <th style={{ border: '1px solid #ccc', padding: '8px' }}>Aksi</th>
+          <tr>
+            <th>Kode Straw</th>
+            <th>Batch</th>
+            <th>Tanggal Produksi</th>
+            <th>Tanggal Kadaluarsa</th>
+            <th>Aksi</th>
           </tr>
         </thead>
         <tbody>
           {semen.map(s => {
             const isExpired = new Date(s.tanggal_kadaluarsa) < new Date();
             return (
-              <tr key={s.kode_straw} style={{ color: isExpired ? 'red' : 'black' }}>
-                <td style={{ border: '1px solid #ccc', padding: '8px' }}>{s.kode_straw}</td>
-                <td style={{ border: '1px solid #ccc', padding: '8px' }}>{s.semen_batch}</td>
-                <td style={{ border: '1px solid #ccc', padding: '8px' }}>{new Date(s.tanggal_produksi).toLocaleDateString()}</td>
-                <td style={{ border: '1px solid #ccc', padding: '8px' }}>{new Date(s.tanggal_kadaluarsa).toLocaleDateString()} {isExpired && '(Expired)'}</td>
-                <td style={{ border: '1px solid #ccc', padding: '8px' }}>
+              <tr key={s.kode_straw} style={{ color: isExpired ? 'var(--danger)' : 'inherit' }}>
+                <td>{s.kode_straw}</td>
+                <td>{s.semen_batch}</td>
+                <td>{new Date(s.tanggal_produksi).toLocaleDateString('id-ID', { dateStyle: 'medium' })}</td>
+                <td>{new Date(s.tanggal_kadaluarsa).toLocaleDateString('id-ID', { dateStyle: 'medium' })} {isExpired && '(Expired)'}</td>
+                <td>
                   <button onClick={() => handleDelete(s.kode_straw)}>Hapus</button>
                 </td>
               </tr>

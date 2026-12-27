@@ -6,27 +6,7 @@ import ModalLaporanIB from '../../components/modals/ModalLaporanIB';
 import ModalLaporanKebuntingan from '../../components/modals/ModalLaporanKebuntingan';
 import ModalLaporanKeguguran from '../../components/modals/ModalLaporanKeguguran';
 import ModalLaporanKelahiran from '../../components/modals/ModalLaporanKelahiran';
-
-const StatusTimeline = ({ activeIndex }) => {
-  const steps = [
-    'Pengajuan Permintaan', 'Validasi Admin', 'IB Awal', 
-    'Cek Kebuntingan', 'Kelahiran / Keguguran', 'Selesai'
-  ];
-  return (
-    <div style={{ display: 'flex', gap: '10px', marginBottom: '20px' }}>
-      {steps.map((step, idx) => {
-        let color = 'gray';
-        if (idx < activeIndex) color = 'green';
-        else if (idx === activeIndex) color = 'orange';
-        return (
-          <div key={idx} style={{ padding: '10px', border: `2px solid ${color}`, borderRadius: '5px', color }}>
-            {step}
-          </div>
-        );
-      })}
-    </div>
-  );
-};
+import StatusTimeline from '../../components/StatusTimeline';
 
 const DetailTugasPetugas = () => {
   const { laporan_id } = useParams(); // wait, the route from DashboardPetugas uses id_permintaan! Let's rename param to id_permintaan.
@@ -53,7 +33,7 @@ const DetailTugasPetugas = () => {
 
   if (!permintaan) return <div>Loading...</div>;
 
-  const activeLaporan = laporanList[laporanList.length - 1]; 
+  const activeLaporan = laporanList[0]; // the API returns the newest phase first
   const statusInfo = getStatusDisplay(permintaan, activeLaporan);
 
   let activeIndex = 0;
@@ -77,19 +57,19 @@ const DetailTugasPetugas = () => {
   const showKonfirmasi = activeLaporan?.flag_menunggu_laporan && !isConfirmed;
 
   return (
-    <div style={{ padding: '20px' }}>
+    <div className="page">
       <h2>Detail Tugas Permintaan #{permintaan.id_permintaan}</h2>
       
       <StatusTimeline activeIndex={activeIndex} />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-        <div style={{ border: '1px solid #ccc', padding: '15px' }}>
+      <div className="grid">
+        <div className="card">
           <h3>Info Sapi</h3>
           <p><strong>EarTag:</strong> {permintaan.sapi_eartag}</p>
           <p><strong>Berat:</strong> {permintaan.sapi_berat} kg</p>
           <p><strong>Gender:</strong> {permintaan.sapi_jenis_kelamin}</p>
         </div>
-        <div style={{ border: '1px solid #ccc', padding: '15px' }}>
+        <div className="card">
           <h3>Info Peternak & Lokasi</h3>
           <p><strong>Nama:</strong> {permintaan.peternak_nama}</p>
           <p><strong>Kontak:</strong> {permintaan.peternak_kontak}</p>
@@ -97,12 +77,12 @@ const DetailTugasPetugas = () => {
         </div>
       </div>
 
-      <div style={{ marginTop: '20px', border: '1px solid #ccc', padding: '15px' }}>
+      <div className="card">
         <h3>Aksi Petugas</h3>
         {showKonfirmasi ? (
-          <button onClick={handleKonfirmasi} style={{ background: 'blue', color: '#fff', padding: '10px' }}>Konfirmasi Tugas</button>
+          <button onClick={handleKonfirmasi} className="primary">Konfirmasi Tugas</button>
         ) : activeLaporan?.flag_menunggu_laporan ? (
-          <div style={{ display: 'flex', gap: '10px' }}>
+          <div className="row">
             {activeLaporan.flag_laporan_ib && <button onClick={() => setActiveModal('ib')}>Isi Laporan IB</button>}
             {activeLaporan.flag_laporan_kebuntingan && <button onClick={() => setActiveModal('kebuntingan')}>Isi Laporan Kebuntingan</button>}
             {activeLaporan.flag_laporan_keguguran && <button onClick={() => setActiveModal('keguguran')}>Isi Laporan Keguguran</button>}

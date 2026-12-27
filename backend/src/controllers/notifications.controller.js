@@ -18,7 +18,9 @@ const getCounts = async (req, res) => {
       overdueCount = parseInt(overdueQuery.cnt, 10);
 
       const newPermintaanQuery = await db('permintaan')
-        .where('status_permintaan', 'Menunggu')
+        // Requests are approved on creation, so "new" means no officer has taken it yet
+        .whereIn('status_permintaan', ['Menunggu', 'Diproses'])
+        .whereNull('petugas_id')
         .count('id_permintaan as cnt')
         .first();
       newPermintaanCount = parseInt(newPermintaanQuery.cnt, 10);

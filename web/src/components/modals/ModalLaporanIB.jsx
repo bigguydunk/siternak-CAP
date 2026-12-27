@@ -1,16 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import apiClient from '../../api/apiClient';
 
-const modalStyle = {
-  position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
-  background: '#fff', padding: '20px', border: '1px solid #ccc', zIndex: 1000,
-  width: '400px', boxShadow: '0 4px 8px rgba(0,0,0,0.2)'
-};
-const overlayStyle = {
-  position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-  background: 'rgba(0,0,0,0.5)', zIndex: 999
-};
-
 const ModalLaporanIB = ({ laporanId, onClose }) => {
   const [semen, setSemen] = useState([]);
   const [formData, setFormData] = useState({
@@ -34,10 +24,10 @@ const ModalLaporanIB = ({ laporanId, onClose }) => {
 
   return (
     <>
-      <div style={overlayStyle} onClick={onClose}></div>
-      <div style={modalStyle}>
+      <div className="overlay" onClick={onClose}></div>
+      <div className="modal">
         <h3>Isi Laporan IB</h3>
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <form onSubmit={handleSubmit} className="stack">
           <select value={formData.kode_straw} onChange={e => setFormData({...formData, kode_straw: e.target.value})}>
             <option value="">-- Pilih Straw (Opsional) --</option>
             {semen.map(s => <option key={s.kode_straw} value={s.kode_straw}>{s.kode_straw}</option>)}
@@ -53,9 +43,9 @@ const ModalLaporanIB = ({ laporanId, onClose }) => {
 
           <textarea placeholder="Komentar tambahan" value={formData.komentar} onChange={e => setFormData({...formData, komentar: e.target.value})} />
           
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '10px' }}>
+          <div className="row end">
             <button type="button" onClick={onClose}>Batal</button>
-            <button type="submit" style={{ background: 'blue', color: 'white' }}>Simpan</button>
+            <button type="submit" className="primary">Simpan</button>
           </div>
         </form>
       </div>
